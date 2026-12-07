@@ -1,0 +1,45 @@
+.conveyor-loop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: var(--loader-width);
+  height: 1em;
+  overflow: hidden;
+  color: currentColor;
+  font: 600 20px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  user-select: none;
+}
+
+.conveyor-loop__track {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: currentColor;
+  opacity: 0.32;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.conveyor-loop__block {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1ch;
+  height: 100%;
+  background-color: var(--loader-mask-color, var(--ink));
+  pointer-events: none;
+  animation: conveyor-loop var(--loader-duration, 1.8s) linear infinite;
+}
+
+@keyframes conveyor-loop {
+  from { transform: translateX(var(--loader-start-x)); }
+  to { transform: translateX(var(--loader-end-x)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conveyor-loop__block { display: none; }
+  .conveyor-loop__track { opacity: 1; }
+}
