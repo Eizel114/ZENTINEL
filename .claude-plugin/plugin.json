@@ -1,0 +1,8 @@
+{
+  "name": "zentinel",
+  "displayName": "ZENTINEL",
+  "version": "0.1.0",
+  "description": "Project guidance and build workflow for the ZENTINEL React and Vite app.",
+  "repository": "https://github.com/Eizel114/ZENTINEL",
+  "keywords": ["zentinel", "react", "vite"]
+}
