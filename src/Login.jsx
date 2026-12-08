@@ -8,6 +8,8 @@ import { ConveyorLoop } from './ConveyorLoop.jsx'
 import { SlArrowRightCircle } from 'react-icons/sl'
 import { GrUserAdmin } from 'react-icons/gr'
 import { GoPerson } from 'react-icons/go'
+import EmployeeDashboard from './EmployeeDashboard.jsx'
+import { ShieldLogo, Wordmark } from './Brand.jsx'
 
 const t = {
   welcome: 'Welcome back',
@@ -95,16 +97,6 @@ function SecurityStats({ mobile = false }) {
 }
 
 /* ---------- Small icons (inline SVG, no dependencies) ---------- */
-const ShieldLogo = () => (
-  <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true">
-    <path d="M13 1 2 5v8c0 7.2 4.7 13.6 11 16 6.3-2.4 11-8.8 11-16V5L13 1Z" fill="#111" />
-    <path d="M13 3.6 4.2 6.8V13c0 5.9 3.7 11.2 8.8 13.4V3.6Z" fill="#3a3a3a" />
-    <rect x="9" y="13" width="8" height="7" rx="1.2" fill="#fff" />
-    <path d="M10.5 13v-2a2.5 2.5 0 0 1 5 0v2" stroke="#fff" strokeWidth="1.6" fill="none" />
-    <circle cx="13" cy="16.5" r="1" fill="#111" />
-  </svg>
-)
-
 const EyeIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
@@ -128,22 +120,6 @@ const RoleIcon = ({ role }) => {
     return <GrUserAdmin size={16} aria-hidden="true" />
 }
 
-/* "Zentinel" wordmark: each letter blurs in while sliding up */
-const Wordmark = () => (
-  <span className="wordmark" aria-label="Zentinel">
-    {'Zentinel'.split('').map((ch, i) => (
-      <span
-        key={i}
-        className={`char ${i < 3 ? 'zen' : ''}`}
-        style={{ animationDelay: `${i * 0.06}s` }}
-        aria-hidden="true"
-      >
-        {ch}
-      </span>
-    ))}
-  </span>
-)
-
 /* ---------- Page ---------- */
 export default function Login() {
   const [started, setStarted] = useState(false)
@@ -154,9 +130,15 @@ export default function Login() {
   const [remember, setRemember] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [signedIn, setSignedIn] = useState(false)
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    if (role === 'employee') {
+      setError('')
+      setSignedIn(true)
+      return
+    }
     if (!userId.trim() || !password) {
       setError(t.errEmpty)
       return
@@ -165,6 +147,17 @@ export default function Login() {
     setLoading(true)
     // TODO: replace with the real sign-in request (use t.errBad on failure).
     setTimeout(() => setLoading(false), 1200)
+  }
+
+  if (signedIn) {
+    return (
+      <EmployeeDashboard
+        onSignOut={() => {
+          setSignedIn(false)
+          setStarted(false)
+        }}
+      />
+    )
   }
 
   return (
@@ -266,55 +259,61 @@ export default function Login() {
             </div>
           </fieldset>
 
-          <label className="field">
-            <span>{t.idLabel}</span>
-            <input
-              type="text"
-              autoComplete="username"
-              value={userId}
-              onChange={(e) => setUserId(e.target.value)}
-              aria-invalid={!!error && !userId}
-            />
-          </label>
-
-          <label className="field">
-            <span>{t.pwLabel}</span>
-            <div className="pw">
+          {role === 'head' && (
+            <label className="field">
+              <span>{t.idLabel}</span>
               <input
-                type={showPw ? 'text' : 'password'}
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                aria-invalid={!!error && !password}
+                type="text"
+                autoComplete="username"
+                value={userId}
+                onChange={(e) => setUserId(e.target.value)}
+                aria-invalid={!!error && !userId}
               />
-              <button
-                type="button"
-                className="pw-toggle"
-                onClick={() => setShowPw((v) => !v)}
-                aria-pressed={showPw}
-                aria-label={showPw ? 'Hide password' : 'Show password'}
-              >
-                {showPw ? <EyeOffIcon /> : <EyeIcon />}
-              </button>
-            </div>
-          </label>
-
-          <div className="row">
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-              />
-              <span className="check-box" aria-hidden="true">
-                <svg viewBox="0 0 16 16">
-                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
-                </svg>
-              </span>
-              {t.remember}
             </label>
-            <a className="link" href="#">{t.forgot}</a>
-          </div>
+          )}
+
+          {role === 'head' && (
+            <label className="field">
+              <span>{t.pwLabel}</span>
+              <div className="pw">
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  aria-invalid={!!error && !password}
+                />
+                <button
+                  type="button"
+                  className="pw-toggle"
+                  onClick={() => setShowPw((v) => !v)}
+                  aria-pressed={showPw}
+                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                >
+                  {showPw ? <EyeOffIcon /> : <EyeIcon />}
+                </button>
+              </div>
+            </label>
+          )}
+
+          {role === 'head' && (
+            <div className="row">
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                />
+                <span className="check-box" aria-hidden="true">
+                  <svg viewBox="0 0 16 16">
+                    <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                  </svg>
+                </span>
+                {t.remember}
+              </label>
+              <a className="link" href="#">{t.forgot}</a>
+            </div>
+          )}
 
           {error && <div className="error" role="alert">{error}</div>}
 
